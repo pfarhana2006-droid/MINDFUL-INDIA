@@ -20,9 +20,9 @@ import type {
 
 const STORAGE_KEYS = {
   meditations: "sama_meditations_v1",
-  doctors: "sama_doctors_v1",
+  doctors: "mindful_india_doctors_v2",
   affirmations: "sama_affirmations_v1",
-  userProfile: "sama_user_profile_v1",
+  userProfile: "mindful_india_profile_v2",
   completedAffirmations: "sama_completed_affirmations_v1",
   favoriteMeditations: "sama_favorite_meditations_v1",
   coachMessages: "sama_coach_messages_v1",
@@ -83,7 +83,7 @@ export function useWellnessStore() {
   const [meditations, setMeditations] = useState<Meditation[]>(() =>
     readJson(STORAGE_KEYS.meditations, INITIAL_MEDITATIONS)
   );
-  const [doctors] = useState<Doctor[]>(() =>
+  const [doctors, setDoctors] = useState<Doctor[]>(() =>
     readJson(STORAGE_KEYS.doctors, INITIAL_DOCTORS)
   );
   const [affirmations, setAffirmations] = useState<DailyAffirmation[]>(() =>
@@ -124,6 +124,7 @@ export function useWellnessStore() {
   );
 
   useEffect(() => writeJson(STORAGE_KEYS.meditations, meditations), [meditations]);
+  useEffect(() => writeJson(STORAGE_KEYS.doctors, doctors), [doctors]);
   useEffect(() => writeJson(STORAGE_KEYS.affirmations, affirmations), [affirmations]);
   useEffect(() => writeJson(STORAGE_KEYS.userProfile, userProfile), [userProfile]);
   useEffect(
@@ -236,6 +237,18 @@ export function useWellnessStore() {
     []
   );
 
+  const addDoctor = useCallback((doc: Omit<Doctor, "id">) => {
+    const entry: Doctor = {
+      ...doc,
+      id: `doc-${Date.now()}`,
+    };
+    setDoctors((prev) => [entry, ...prev]);
+  }, []);
+
+  const deleteDoctor = useCallback((doctorId: string) => {
+    setDoctors((prev) => prev.filter((d) => d.id !== doctorId));
+  }, []);
+
   const toggleHabitDate = useCallback((habitId: string, dateStr: string) => {
     setHabits((prev) =>
       prev.map((h) => {
@@ -315,6 +328,8 @@ export function useWellnessStore() {
     addCoachMessage,
     resetCoachChat,
     bookAppointment,
+    addDoctor,
+    deleteDoctor,
     toggleHabitDate,
     addHabit,
     deleteHabit,

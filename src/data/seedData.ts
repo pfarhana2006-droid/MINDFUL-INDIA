@@ -80,78 +80,7 @@ export const INITIAL_MEDITATIONS: Meditation[] = [
   },
 ];
 
-export const INITIAL_DOCTORS: Doctor[] = [
-  {
-    id: "doc-1",
-    doctorName: "Dr. Ananya Sharma",
-    specialty: "Clinical Psychologist · CBT & Anxiety",
-    languages: ["English", "Hindi", "Punjabi"],
-    experience: "11 yrs",
-    availability: "Mon–Sat · 10 AM – 6 PM IST",
-    photo: "/src/assets/images/doctor_ananya_sharma_1797232239089.jpg",
-    bookingLink: "https://sama.care/book/dr-ananya-sharma",
-    verified: true,
-    city: "Bengaluru",
-    feeInr: 1400,
-    registration: "RCI CRR A48291",
-  },
-  {
-    id: "doc-2",
-    doctorName: "Dr. Rohan Iyer",
-    specialty: "Psychiatrist · Sleep & Stress Disorders",
-    languages: ["English", "Tamil", "Hindi"],
-    experience: "14 yrs",
-    availability: "Tue–Sun · 4 PM – 9 PM IST",
-    photo: "/src/assets/images/doctor_rohan_iyer_1797232237168.jpg",
-    bookingLink: "https://sama.care/book/dr-rohan-iyer",
-    verified: true,
-    city: "Chennai",
-    feeInr: 1800,
-    registration: "NMC TN-29410",
-  },
-  {
-    id: "doc-3",
-    doctorName: "Meera Nair, M.Phil",
-    specialty: "Counselling Psychologist · Relationships & Burnout",
-    languages: ["English", "Malayalam", "Hindi"],
-    experience: "8 yrs",
-    availability: "Mon–Fri · 11 AM – 7 PM IST",
-    photo: "/src/assets/images/doctor_meera_nair_1797232236564.jpg",
-    bookingLink: "https://sama.care/book/meera-nair",
-    verified: true,
-    city: "Mumbai",
-    feeInr: 1200,
-    registration: "RCI CRR B71304",
-  },
-  {
-    id: "doc-4",
-    doctorName: "Dr. Siddharth Kulkarni",
-    specialty: "Behavioural Therapist · Habit & Work Stress",
-    languages: ["English", "Marathi", "Hindi"],
-    experience: "9 yrs",
-    availability: "Wed–Sun · 9 AM – 5 PM IST",
-    photo: "",
-    bookingLink: "https://sama.care/book/dr-siddharth-kulkarni",
-    verified: true,
-    city: "Pune",
-    feeInr: 1300,
-    registration: "RCI CRR A61028",
-  },
-  {
-    id: "doc-5",
-    doctorName: "Kavya Reddy, M.Sc",
-    specialty: "Trauma-Informed Counsellor · Youth & Career",
-    languages: ["English", "Telugu", "Hindi"],
-    experience: "6 yrs",
-    availability: "Mon–Sat · 2 PM – 8 PM IST",
-    photo: "",
-    bookingLink: "https://sama.care/book/kavya-reddy",
-    verified: true,
-    city: "Hyderabad",
-    feeInr: 1000,
-    registration: "NCDHP IND-30812",
-  },
-];
+export const INITIAL_DOCTORS: Doctor[] = [];
 
 export const INITIAL_AFFIRMATIONS: DailyAffirmation[] = [
   {
@@ -188,11 +117,11 @@ export const INITIAL_AFFIRMATIONS: DailyAffirmation[] = [
 
 export const INITIAL_USER_PROFILE: UserProfile = {
   id: "user-1",
-  name: "Aarav Deshmukh",
-  email: "aarav.deshmukh@example.in",
+  name: "",
+  email: "",
   photo: "",
-  personalGoal: "Build a steady 10-minute evening wind-down and sleep before 11 PM.",
-  emergencyContact: "Sneha Deshmukh (Sister) · +91 98204 51290",
+  personalGoal: "Build a calm daily rhythm for mental clarity and steady self-growth.",
+  emergencyContact: "",
 };
 
 export const INDIA_HELPLINES = [

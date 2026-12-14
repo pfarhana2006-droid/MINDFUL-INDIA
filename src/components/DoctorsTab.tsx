@@ -7,9 +7,14 @@ import {
   Table as TableIcon,
   X,
   CheckCircle2,
+  Plus,
+  PhoneCall,
+  Trash2,
+  ShieldCheck,
 } from "lucide-react";
 import type { Doctor } from "../types/wellness";
 import type { BookedAppointment } from "../hooks/useWellnessStore";
+import { INDIA_HELPLINES } from "../data/seedData";
 import { MediaArtwork } from "./MediaArtwork";
 
 interface DoctorsTabProps {
@@ -20,6 +25,8 @@ interface DoctorsTabProps {
     slot: string,
     mode: "Video" | "Audio"
   ) => BookedAppointment;
+  onAddDoctor: (doc: Omit<Doctor, "id">) => void;
+  onDeleteDoctor: (doctorId: string) => void;
 }
 
 const LANGUAGE_FILTERS = [
@@ -44,6 +51,8 @@ export function DoctorsTab({
   doctors,
   bookedAppointments,
   onBookAppointment,
+  onAddDoctor,
+  onDeleteDoctor,
 }: DoctorsTabProps) {
   const [selectedLang, setSelectedLang] = useState("All");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
@@ -51,6 +60,17 @@ export function DoctorsTab({
   const [selectedSlot, setSelectedSlot] = useState(SUGGESTED_SLOTS[0]);
   const [consultMode, setConsultMode] = useState<"Video" | "Audio">("Video");
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
+
+  const [showAddDoctor, setShowAddDoctor] = useState(false);
+  const [doctorName, setDoctorName] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [languagesInput, setLanguagesInput] = useState("English, Hindi");
+  const [experience, setExperience] = useState("");
+  const [availability, setAvailability] = useState("Mon–Sat · 10 AM – 6 PM IST");
+  const [bookingLink, setBookingLink] = useState("");
+  const [city, setCity] = useState("");
+  const [registration, setRegistration] = useState("");
+  const [verified, setVerified] = useState(false);
 
   const filtered =
     selectedLang === "All"
@@ -64,66 +84,115 @@ export function DoctorsTab({
     setBookingConfirmed(true);
   };
 
+  const handleCreateDoctor = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!doctorName.trim() || !specialty.trim()) return;
+    const languages = languagesInput
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    onAddDoctor({
+      doctorName: doctorName.trim(),
+      specialty: specialty.trim(),
+      languages: languages.length > 0 ? languages : ["English"],
+      experience: experience.trim() || "1 yr",
+      availability: availability.trim() || "By appointment",
+      photo: "",
+      bookingLink: bookingLink.trim(),
+      verified,
+      city: city.trim() || "India",
+      feeInr: 0,
+      registration: registration.trim(),
+    });
+
+    setDoctorName("");
+    setSpecialty("");
+    setLanguagesInput("English, Hindi");
+    setExperience("");
+    setAvailability("Mon–Sat · 10 AM – 6 PM IST");
+    setBookingLink("");
+    setCity("");
+    setRegistration("");
+    setVerified(false);
+    setShowAddDoctor(false);
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-display font-medium text-[#18211D]">
-            Verified Doctors &amp; Therapists
+            Doctors &amp; Mental Health Support
           </h1>
           <p className="text-sm text-[#5B6761]">
-            RCI &amp; NMC registered mental health specialists across India.
+            Add your own trusted specialist or reach verified national helplines in India.
           </p>
         </div>
 
-        <div className="flex items-center p-1 bg-[#EAEFEA] rounded-xl self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {doctors.length > 0 && (
+            <div className="flex items-center p-1 bg-[#EAEFEA] rounded-xl">
+              <button
+                type="button"
+                onClick={() => setViewMode("cards")}
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                  viewMode === "cards"
+                    ? "bg-white text-[#18211D] shadow-sm"
+                    : "text-[#5B6761] hover:text-[#18211D]"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                  viewMode === "table"
+                    ? "bg-white text-[#18211D] shadow-sm"
+                    : "text-[#5B6761] hover:text-[#18211D]"
+                }`}
+              >
+                <TableIcon className="w-3.5 h-3.5" />
+                <span>Table</span>
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
-            onClick={() => setViewMode("cards")}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-              viewMode === "cards"
-                ? "bg-white text-[#18211D] shadow-sm"
-                : "text-[#5B6761] hover:text-[#18211D]"
-            }`}
+            onClick={() => setShowAddDoctor(true)}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#1F4E3D] text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#193F31] transition-colors whitespace-nowrap shrink-0"
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Cards</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("table")}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-              viewMode === "table"
-                ? "bg-white text-[#18211D] shadow-sm"
-                : "text-[#5B6761] hover:text-[#18211D]"
-            }`}
-          >
-            <TableIcon className="w-3.5 h-3.5" />
-            <span>Table</span>
+            <Plus className="w-4 h-4" />
+            <span>Add Doctor</span>
           </button>
         </div>
       </div>
 
-      {/* Language Filter Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {LANGUAGE_FILTERS.map((lang) => {
-          const active = selectedLang === lang;
-          return (
-            <button
-              key={lang}
-              type="button"
-              onClick={() => setSelectedLang(lang)}
-              className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                active
-                  ? "bg-[#1F4E3D] text-white"
-                  : "bg-white border border-[#E1E6E1] text-[#334039] hover:bg-[#F0F4F0]"
-              }`}
-            >
-              {lang}
-            </button>
-          );
-        })}
-      </div>
+      {/* Language Filter Bar (shown when doctors exist) */}
+      {doctors.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+          {LANGUAGE_FILTERS.map((lang) => {
+            const active = selectedLang === lang;
+            return (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => setSelectedLang(lang)}
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? "bg-[#1F4E3D] text-white"
+                    : "bg-white border border-[#E1E6E1] text-[#334039] hover:bg-[#F0F4F0]"
+                }`}
+              >
+                {lang}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {bookedAppointments.length > 0 && (
         <div className="bg-[#ECF3EE] border border-[#D4E3D8] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -142,7 +211,75 @@ export function DoctorsTab({
         </div>
       )}
 
-      {viewMode === "cards" ? (
+      {filtered.length === 0 ? (
+        <div className="space-y-4">
+          <div className="bg-white rounded-3xl border border-[#E1E6E1] p-6 sm:p-7 space-y-3">
+            <h2 className="text-lg font-display font-medium text-[#18211D]">
+              No saved doctors yet
+            </h2>
+            <p className="text-sm text-[#49554F] leading-relaxed max-w-2xl">
+              To ensure every listing is genuine, pre-recorded placeholder doctors have been removed. You can add your own real therapist or psychiatrist using <strong>Add Doctor</strong>, or connect with official Indian mental health directories below.
+            </p>
+            <div className="pt-1 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowAddDoctor(true)}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1F4E3D] text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#193F31] transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Your Doctor</span>
+              </button>
+              <a
+                href="https://telemanas.mohfw.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DCE3DC] text-xs font-medium text-[#1F4E3D] inline-flex items-center gap-1.5 hover:bg-[#F5F7F5] transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Tele MANAS (Govt. of India)</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://rehabcouncil.nic.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DCE3DC] text-xs font-medium text-[#334039] inline-flex items-center gap-1.5 hover:bg-[#F5F7F5] transition-colors"
+              >
+                <span>RCI Psychologist Registry</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <section className="bg-white rounded-3xl border border-[#E1E6E1] p-5 sm:p-6 space-y-3">
+            <h2 className="text-base font-display font-medium text-[#18211D]">
+              24×7 Free Mental Health Helplines in India
+            </h2>
+            <div className="divide-y divide-[#EEF2EE]">
+              {INDIA_HELPLINES.map((line) => (
+                <div
+                  key={line.name}
+                  className="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#18211D]">
+                      {line.name}
+                    </p>
+                    <p className="text-xs text-[#5B6761]">{line.hours}</p>
+                  </div>
+                  <a
+                    href={`tel:${line.number.replace(/[^+\d]/g, "")}`}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#ECF3EE] text-[#1F4E3D] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#DCE9E0] transition-colors tabular-nums whitespace-nowrap shrink-0"
+                  >
+                    <PhoneCall className="w-3.5 h-3.5" />
+                    <span>{line.number}</span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : viewMode === "cards" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((doc) => (
             <div
@@ -180,12 +317,13 @@ export function DoctorsTab({
                   </p>
 
                   <p className="text-xs text-[#5B6761]">
-                    {doc.availability} · ₹{doc.feeInr}/session
+                    {doc.availability}
+                    {doc.registration ? ` · ${doc.registration}` : ""}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 pt-2 border-t border-[#F0F3F0]">
+              <div className="flex items-center gap-2 pt-2 border-t border-[#F0F3F0]">
                 <button
                   type="button"
                   onClick={() => {
@@ -198,16 +336,27 @@ export function DoctorsTab({
                   <span>Book Consultation</span>
                 </button>
 
-                <a
-                  href={doc.bookingLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE3DC] text-xs font-medium text-[#334039] inline-flex items-center justify-center gap-1.5 hover:bg-[#F5F7F5] transition-colors whitespace-nowrap"
-                  title={doc.bookingLink}
+                {doc.bookingLink && (
+                  <a
+                    href={doc.bookingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE3DC] text-xs font-medium text-[#334039] inline-flex items-center justify-center gap-1.5 hover:bg-[#F5F7F5] transition-colors whitespace-nowrap"
+                    title={doc.bookingLink}
+                  >
+                    <span>Portal</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onDeleteDoctor(doc.id)}
+                  aria-label={`Remove ${doc.doctorName}`}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[#DCE3DC] text-[#7A857F] hover:text-[#8E3535] hover:bg-[#FDF2F2] transition-colors"
                 >
-                  <span>Portal</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             </div>
           ))}
@@ -262,7 +411,7 @@ export function DoctorsTab({
                           <span>Verified</span>
                         </span>
                       ) : (
-                        <span className="text-xs text-[#5B6761]">Pending</span>
+                        <span className="text-xs text-[#5B6761]">Unverified</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -282,6 +431,161 @@ export function DoctorsTab({
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Add Doctor Modal */}
+      {showAddDoctor && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#18211D]/45 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add doctor"
+        >
+          <form
+            onSubmit={handleCreateDoctor}
+            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-[#E1E6E1] p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-display font-medium text-[#18211D]">
+                Add Doctor or Therapist
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAddDoctor(false)}
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-[#5B6761] hover:bg-[#F1F4F1]"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-[#49554F] mb-1">
+                  Doctor / Therapist Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={doctorName}
+                  onChange={(e) => setDoctorName(e.target.value)}
+                  placeholder="e.g., Dr. Priya Menon"
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#49554F] mb-1">
+                  Specialty
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={specialty}
+                  onChange={(e) => setSpecialty(e.target.value)}
+                  placeholder="e.g., Clinical Psychologist · CBT"
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#49554F] mb-1">
+                    Languages
+                  </label>
+                  <input
+                    type="text"
+                    value={languagesInput}
+                    onChange={(e) => setLanguagesInput(e.target.value)}
+                    placeholder="English, Hindi"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#49554F] mb-1">
+                    Experience
+                  </label>
+                  <input
+                    type="text"
+                    value={experience}
+                    onChange={(e) => setExperience(e.target.value)}
+                    placeholder="e.g., 7 yrs"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#49554F] mb-1">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="e.g., Mumbai"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#49554F] mb-1">
+                    RCI / NMC Reg. (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={registration}
+                    onChange={(e) => setRegistration(e.target.value)}
+                    placeholder="Registration ID"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#49554F] mb-1">
+                  Availability
+                </label>
+                <input
+                  type="text"
+                  value={availability}
+                  onChange={(e) => setAvailability(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#49554F] mb-1">
+                  Booking Link (optional)
+                </label>
+                <input
+                  type="url"
+                  value={bookingLink}
+                  onChange={(e) => setBookingLink(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+                />
+              </div>
+
+              <label className="flex items-center gap-2.5 text-xs text-[#334039] cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={verified}
+                  onChange={(e) => setVerified(e.target.checked)}
+                  className="w-4 h-4 accent-[#1F4E3D]"
+                />
+                <span>I have verified this practitioner's RCI / NMC registration</span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full min-h-[48px] rounded-xl bg-[#1F4E3D] text-white text-sm font-medium hover:bg-[#193F31] transition-colors"
+            >
+              Save Doctor
+            </button>
+          </form>
         </div>
       )}
 
@@ -308,7 +612,7 @@ export function DoctorsTab({
                     {bookingDoctor.doctorName}
                   </h2>
                   <p className="text-xs text-[#5B6761] truncate">
-                    {bookingDoctor.registration} · ₹{bookingDoctor.feeInr}
+                    {bookingDoctor.specialty}
                   </p>
                 </div>
               </div>

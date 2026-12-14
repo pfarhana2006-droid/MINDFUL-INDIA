@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, PhoneCall, ShieldAlert, Camera, Plus } from "lucide-react";
 import type {
   DailyAffirmation,
@@ -37,11 +37,15 @@ export function ProfileTab({
   const [newQuote, setNewQuote] = useState("");
   const [newAction, setNewAction] = useState("");
 
+  useEffect(() => {
+    setForm(userProfile);
+  }, [userProfile]);
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateProfile({
       ...form,
-      name: form.name.trim() || "Mindful India Member",
+      name: form.name.trim(),
       email: form.email.trim(),
       personalGoal: form.personalGoal.trim(),
       emergencyContact: form.emergencyContact.trim(),
@@ -126,6 +130,7 @@ export function ProfileTab({
               <input
                 type="text"
                 required
+                placeholder="Enter your name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
@@ -138,7 +143,7 @@ export function ProfileTab({
               </label>
               <input
                 type="email"
-                required
+                placeholder="you@example.com"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
@@ -433,26 +438,37 @@ export function ProfileTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EEF2EE] text-xs">
-                {doctors.map((d) => (
-                  <tr key={d.id}>
-                    <td className="py-3 px-4 font-medium text-[#18211D]">
-                      {d.doctorName}
-                    </td>
-                    <td className="py-3 px-4 text-[#49554F]">{d.specialty}</td>
-                    <td className="py-3 px-4 text-[#49554F]">
-                      {d.languages.join(", ")}
-                    </td>
-                    <td className="py-3 px-4 text-[#49554F] tabular-nums">
-                      {d.experience}
-                    </td>
-                    <td className="py-3 px-4 text-[#49554F]">
-                      {d.availability}
-                    </td>
-                    <td className="py-3 px-4 text-[#1F4E3D] font-medium">
-                      {d.verified ? "Verified" : "Pending"}
+                {doctors.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="py-5 px-4 text-center text-[#5B6761]"
+                    >
+                      No doctors added yet. Add a practitioner in the Doctors tab.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  doctors.map((d) => (
+                    <tr key={d.id}>
+                      <td className="py-3 px-4 font-medium text-[#18211D]">
+                        {d.doctorName}
+                      </td>
+                      <td className="py-3 px-4 text-[#49554F]">{d.specialty}</td>
+                      <td className="py-3 px-4 text-[#49554F]">
+                        {d.languages.join(", ")}
+                      </td>
+                      <td className="py-3 px-4 text-[#49554F] tabular-nums">
+                        {d.experience}
+                      </td>
+                      <td className="py-3 px-4 text-[#49554F]">
+                        {d.availability}
+                      </td>
+                      <td className="py-3 px-4 text-[#1F4E3D] font-medium">
+                        {d.verified ? "Verified" : "Unverified"}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

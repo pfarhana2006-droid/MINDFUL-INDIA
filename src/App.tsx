@@ -61,6 +61,8 @@ export default function App() {
     addCoachMessage,
     resetCoachChat,
     bookAppointment,
+    addDoctor,
+    deleteDoctor,
     toggleHabitDate,
     addHabit,
     deleteHabit,
@@ -113,14 +115,14 @@ export default function App() {
         >
           <MediaArtwork
             src={userProfile.photo}
-            alt={userProfile.name}
+            alt={userProfile.name || "Your Profile"}
             variant="avatar"
-            initials={userProfile.name}
+            initials={userProfile.name || "M"}
             className="w-10 h-10 rounded-xl text-xs shrink-0"
           />
           <div className="min-w-0">
             <p className="text-sm font-medium text-[#18211D] truncate">
-              {userProfile.name}
+              {userProfile.name || "Set Your Name"}
             </p>
             <p className="text-xs text-[#5B6761] truncate">
               Tele MANAS: 14416
@@ -145,9 +147,9 @@ export default function App() {
         >
           <MediaArtwork
             src={userProfile.photo}
-            alt={userProfile.name}
+            alt={userProfile.name || "Your Profile"}
             variant="avatar"
-            initials={userProfile.name}
+            initials={userProfile.name || "M"}
             className="w-8 h-8 rounded-full text-xs"
           />
         </button>
@@ -173,6 +175,7 @@ export default function App() {
               onSetMood={setTodayMood}
               onNavigateTab={setActiveTab}
               onOpenGrowthSection={handleOpenGrowthSection}
+              onUpdateProfile={setUserProfile}
               onToggleHabitDate={toggleHabitDate}
               onAddHabit={addHabit}
               onDeleteHabit={deleteHabit}
@@ -212,6 +215,8 @@ export default function App() {
               doctors={doctors}
               bookedAppointments={bookedAppointments}
               onBookAppointment={bookAppointment}
+              onAddDoctor={addDoctor}
+              onDeleteDoctor={deleteDoctor}
             />
           )}
 

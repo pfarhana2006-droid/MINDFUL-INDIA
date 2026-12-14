@@ -41,6 +41,7 @@ interface HomeTabProps {
   onSetMood: (mood: MoodCheckIn["mood"]) => void;
   onNavigateTab: (tab: TabId) => void;
   onOpenGrowthSection: (subTab: MeditateSubTab) => void;
+  onUpdateProfile: (next: UserProfile) => void;
   onToggleHabitDate: (habitId: string, dateStr: string) => void;
   onAddHabit: (title: string, category: HabitCategory) => void;
   onDeleteHabit: (habitId: string) => void;
@@ -77,6 +78,7 @@ export function HomeTab({
   onSetMood,
   onNavigateTab,
   onOpenGrowthSection,
+  onUpdateProfile,
   onToggleHabitDate,
   onAddHabit,
   onDeleteHabit,
@@ -85,6 +87,8 @@ export function HomeTab({
   const [showNewAffirmationForm, setShowNewAffirmationForm] = useState(false);
   const [newQuote, setNewQuote] = useState("");
   const [newAction, setNewAction] = useState("");
+  const [nameInput, setNameInput] = useState("");
+  const [goalInput, setGoalInput] = useState("");
 
   const activeAffirmation =
     affirmations[affirmationIndex % Math.max(1, affirmations.length)] ??
@@ -93,8 +97,21 @@ export function HomeTab({
     ? completedAffirmationIds.includes(activeAffirmation.id)
     : false;
 
-  const firstName = userProfile.name.split(" ")[0] || "Friend";
+  const hasName = Boolean(userProfile.name.trim());
+  const firstName = userProfile.name.trim().split(" ")[0] || "";
   const featuredMeditations = meditations.slice(0, 3);
+
+  const handleFrontNameSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nameInput.trim()) return;
+    onUpdateProfile({
+      ...userProfile,
+      name: nameInput.trim(),
+      personalGoal: goalInput.trim() || userProfile.personalGoal,
+    });
+    setNameInput("");
+    setGoalInput("");
+  };
 
   const handleSaveAffirmation = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +136,7 @@ export function HomeTab({
             })}
           </p>
           <h1 className="text-2xl sm:text-3xl font-display font-medium text-[#18211D] tracking-tight text-balance">
-            {getGreeting()}, {firstName}
+            {hasName ? `${getGreeting()}, ${firstName}` : `${getGreeting()}, Welcome`}
           </h1>
           <p className="text-sm text-[#49554F] max-w-xl leading-relaxed">
             {userProfile.personalGoal}
@@ -142,6 +159,48 @@ export function HomeTab({
           </div>
         </div>
       </section>
+
+      {/* Inline Front-Page Name Entry when user hasn't entered their name yet */}
+      {!hasName && (
+        <form
+          onSubmit={handleFrontNameSubmit}
+          className="bg-white rounded-3xl border border-[#D4E0D5] p-5 sm:p-6 space-y-3.5"
+        >
+          <div>
+            <h2 className="text-base font-display font-medium text-[#18211D]">
+              Personalize your space
+            </h2>
+            <p className="text-xs text-[#5B6761] mt-0.5">
+              Enter your name so it greets you right here in front and stays saved in your profile.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input
+              type="text"
+              required
+              maxLength={60}
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="Enter your name"
+              className="sm:col-span-5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+            />
+            <input
+              type="text"
+              maxLength={140}
+              value={goalInput}
+              onChange={(e) => setGoalInput(e.target.value)}
+              placeholder="Your wellness goal (optional)"
+              className="sm:col-span-5 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F4E3D]/30"
+            />
+            <button
+              type="submit"
+              className="sm:col-span-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#1F4E3D] text-white text-xs font-medium hover:bg-[#193F31] transition-colors whitespace-nowrap"
+            >
+              Continue
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Main 2-column grid on desktop, single calm column on mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
