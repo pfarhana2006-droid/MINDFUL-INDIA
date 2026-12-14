@@ -1,0 +1,8 @@
+{
+  "name": "Sama",
+  "description": "A calm mental wellness and self-improvement companion for India with guided meditations, daily affirmations, AI wellness coaching, and verified mental health specialists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
